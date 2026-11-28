@@ -1,6 +1,6 @@
 // spec: §16
-// expect: fail mlir [E_MLIR_OUTPUT_UNDRIVEN]
-// Expected: ``vctx check`` may succeed; ``vctx mlir`` fails with ``[E_MLIR_OUTPUT_UNDRIVEN]``
+// expect: fail mlir [E_MLIR_PRE_EMIT_CHECK_FAILED]
+// Expected: static checks reject this before emit, so ``vctx mlir`` fails with ``[E_MLIR_PRE_EMIT_CHECK_FAILED]``
 // (strict elaboration: every module output must be driven).
 
 component MlirOutputUndrivenHarness(out z: u8, out w: u8) {

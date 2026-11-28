@@ -7,7 +7,6 @@ component ParityEmitTri(in a: u8, in b: u8, out y: u8) {
 
 component ParityEmitInstanceInputMissingHarness(out z: u8) {
     wire x: u8 = 1 as u8
-    wire o: u8
     ParityEmitTri(x)
-    z := o
+    z := 0 as u8
 }

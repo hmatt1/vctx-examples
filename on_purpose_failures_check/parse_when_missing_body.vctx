@@ -1,5 +1,5 @@
 // spec: §6.4
-// expect: fail check [E_PARSE]
+// expect: fail check [E_PARSE_SYNTAX]
 // Expected failure: `when <cond>` must be followed by a `{ ... }` body.
 
 component WhenMissingBody(out y: u1) {

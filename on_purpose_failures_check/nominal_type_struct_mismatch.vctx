@@ -13,8 +13,7 @@ struct Velocity2D {
     y: u8
 }
 
-component Top() {
-    wire pos: Point2D
+component Top(in pos: Point2D) {
     wire vel: Velocity2D
     
     // Assignment between different nominal types (Spec gap - should fail)
@@ -22,6 +21,7 @@ component Top() {
 }
 
 sim TestNominal {
-    Top()
+    wire p: Point2D
+    Top(p)
     cycle()
 }

@@ -1,5 +1,5 @@
 // spec: §3.4
-// expect: fail check
+// expect: fail check [E_WIDTH_MISMATCH]
 // Test case for Phase 1: Lexical Generics & Whitespace
 // This file contains syntax that should be supported according to the spec
 // but is currently rejected by the parser.

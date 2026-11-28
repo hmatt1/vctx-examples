@@ -1,6 +1,6 @@
 // spec: §11
-// expect: fail mlir [E_MLIR_INSTANCE_INPUT_UNCONNECTED]
-// Expected: ``vctx check`` succeeds; ``vctx mlir`` fails with ``[E_MLIR_INSTANCE_INPUT_UNCONNECTED]``
+// expect: fail mlir [E_MLIR_PRE_EMIT_CHECK_FAILED]
+// Expected: static checks reject this before emit, so ``vctx mlir`` fails with ``[E_MLIR_PRE_EMIT_CHECK_FAILED]``
 // (strict elaboration: positional instance omits later ports → missing inputs must not lower to implicit 0).
 
 component Tri(in a: u8, in b: u8, out y: u8) {

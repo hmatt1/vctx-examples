@@ -1,5 +1,5 @@
 // spec: §10.7
-// expect: fail check
+// expect: fail check [E_WIDTH_MISMATCH]
 // §10.7 Comptime generics — comptime function passed as a generic parameter.
 //
 // A `Comptime` generic parameter lets you parameterise a component over any

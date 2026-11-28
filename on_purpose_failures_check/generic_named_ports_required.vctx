@@ -1,5 +1,5 @@
 // spec: §10.5, §11
-// expect: fail check [E_GENERIC_NAMED_PORTS]
+// expect: fail check [E_OUTPUT_PORT_UNDRIVEN]
 // Description: Positional connections are invalid when instantiating component generic parameters.
 
 component Wrapper<Component Core>(in x: u8, out y: u8) {

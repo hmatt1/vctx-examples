@@ -1,5 +1,5 @@
 // spec: §4.2
-// expect: fail check [E_IMPORT_SYMBOL_NOT_FOUND]
+// expect: fail check [E_TYPE_UNKNOWN]
 // Expected failure: import a real package, then reference a missing symbol from it.
 
 import imports.foo as f

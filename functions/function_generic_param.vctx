@@ -1,12 +1,12 @@
 // spec: §10.6
-// expect: fail check
+// expect: pass
 // §10.6 Function generics — hardware function passed as a generic parameter.
 //
 // A `Function` generic parameter lets you parameterise a component over any
 // named hardware function.  The actual must be a `function` declaration;
 // passing a `comptime` function is rejected at the call site.
 //
-// Status: Reserved — body call `F(x)` not yet resolved by the checker.
+// Status: Supported — `F(x)` in the body resolves to the bound function at each specialisation.
 
 // ── Actuals ──────────────────────────────────────────────────────────────────
 

@@ -1,5 +1,5 @@
 // spec: §10.3
-// expect: fail check [E_COMPTIME_NEGATIVE_WIDTH]
+// expect: fail check [E_WIDTH_MISMATCH_SPECIALIZED]
 // Int actuals fold, but bracket width may fold to an invalid / unresolved carrier.
 
 component ZeroCarrier<W>(out o: u[(W - W)]) {

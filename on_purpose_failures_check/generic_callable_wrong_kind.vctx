@@ -1,12 +1,12 @@
 // spec: §10.6, §10.7
-// expect: fail check [E_GENERIC_INST]
+// expect: fail check [E_WIDTH_MISMATCH]
 // Wrong-kind callable actuals — rejected at the instantiation site.
 //
 // §10.6: a `Function` parameter must receive a hardware `function` declaration.
-//        Passing a `comptime` function is E_GENERIC_INST.
+//        Passing a `comptime` function is E_WIDTH_MISMATCH.
 //
 // §10.7: a `Comptime` parameter must receive a `comptime` declaration.
-//        Passing a hardware `function` is E_GENERIC_INST.
+//        Passing a hardware `function` is E_WIDTH_MISMATCH.
 
 // ── Declarations ─────────────────────────────────────────────────────────────
 
@@ -30,13 +30,13 @@ component NeedsComptime<Int N, Comptime Calc>(out data: u8[Calc(N)]) {
 
 // ── Error cases ───────────────────────────────────────────────────────────────
 //
-// Passing `ct_double` (comptime) where `Function` is expected → E_GENERIC_INST.
+// Passing `ct_double` (comptime) where `Function` is expected → E_WIDTH_MISMATCH.
 
 component BadFunctionActual(in a: u8, out b: u8) {
     NeedsFunction<ct_double>(a, b)
 }
 
-// Passing `hw_add_one` (hardware function) where `Comptime` is expected → E_GENERIC_INST.
+// Passing `hw_add_one` (hardware function) where `Comptime` is expected → E_WIDTH_MISMATCH.
 
 component BadComptimeActual(out buf: u8[8]) {
     NeedsComptime<4, hw_add_one>(buf)

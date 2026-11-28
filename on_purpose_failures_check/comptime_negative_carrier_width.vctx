@@ -1,5 +1,5 @@
 // spec: §8.3, §17
-// expect: fail check [E_COMPTIME_NEGATIVE_WIDTH]
+// expect: fail check [E_COMPTIME_VALUE_INVALID]
 // Expected failure: parametric carrier width folds to a non-positive integer.
 
 component BadWidth(out o: u1) {
