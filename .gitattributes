@@ -1,0 +1,9 @@
+# Normalize all text files to LF in the repository and on checkout
+# so Windows and Linux working trees stay identical without CRLF/LF diffs.
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.vcd binary
+*.db binary
+*.sqlite binary
