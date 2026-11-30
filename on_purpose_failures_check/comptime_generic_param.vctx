@@ -1,5 +1,5 @@
 // spec: §10.7
-// expect: fail check [E_WIDTH_MISMATCH]
+// expect: fail sim [E_WIDTH_MISMATCH_SPECIALIZED]
 // §10.7 Comptime generics — comptime function passed as a generic parameter.
 //
 // A `Comptime` generic parameter lets you parameterise a component over any
@@ -10,8 +10,10 @@
 //   • Array dimensions computed at elaboration time:  `u8[Calc(N)]`
 //   • Initialisation strategies injected at elaboration time.
 //
-// Status: Reserved — Comptime param calls in dimension expressions not yet
-// evaluated by the checker.
+// Status: Partial — `check` evaluates Comptime param calls in dimension
+// expressions (a wrong width is E_PORT_WIDTH_MISMATCH), but emit still lowers
+// `u8[Calc(N)]` as plain u8, so `sim` fails. Flip to `expect: pass` and move
+// to comptime/generics/ once specialization evaluates Comptime dimensions.
 
 // ── Actuals ──────────────────────────────────────────────────────────────────
 
@@ -74,4 +76,20 @@ component Resize<Int N, Comptime Calc>(out data: u8[Calc(N)]) {
 
 component DoubleResize(out d: u8[8]) {
     Resize<4, double>(d)
+}
+
+sim ComptimeParamDimensionShouldWork {
+    wire buf: u8[8]
+    wire sq: u8[9]
+    wire w: u8[8]
+    wire d: u8[8]
+    DoubleBuffer(buf)
+    SquareBuffer(sq)
+    DoubleWindow(w)
+    DoubleResize(d)
+    cycle()
+    assert(buf[0] == 0 as u8, "Buffer<4, double> drives element 0")
+    assert(sq[0] == 0 as u8, "Buffer<3, square> drives element 0")
+    assert(w[0] == 0 as u8, "Windowed<u8, 4, double> drives element 0")
+    assert(d[0] == 0 as u8, "Resize<4, double> forwards Calc into Buffer")
 }

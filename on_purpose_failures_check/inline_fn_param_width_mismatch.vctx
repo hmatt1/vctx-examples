@@ -1,6 +1,6 @@
 // spec: §5.5
-// expect: fail sim [E_WIDTH_MISMATCH_SPECIALIZED]
-// Param binding after specialization: u9 actual into u[W]/u8 formal — must fail at emit if check defers.
+// expect: fail check [E_WIDTH_MISMATCH]
+// Param binding: u[W+1] actual into u[W] formal is rejected symbolically by `check` (no need to wait for emit).
 function take<W>(x: u[W]) -> u[W] {
     return x
 }

@@ -1,6 +1,7 @@
 // spec: §9.2, §10.3
-// expect: fail check [E_WIDTH_MISMATCH_SPECIALIZED]
-// Intentionally bad: template defers `u[W]` vs `u[(W+1)]`; after W=8 this is u8 := u9.
+// expect: fail check [E_WIDTH_MISMATCH, E_WIDTH_MISMATCH_SPECIALIZED]
+// Intentionally bad: `u[W] := u[(W+1)]` is rejected symbolically in the template (E_WIDTH_MISMATCH),
+// and again at the W=8 instantiation where it becomes u8 := u9 (E_WIDTH_MISMATCH_SPECIALIZED).
 component BadDeferredAssign<W>(in x: u[(W + 1)], out y: u[W]) {
     y := x
 }
