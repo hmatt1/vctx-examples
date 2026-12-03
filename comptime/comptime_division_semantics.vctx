@@ -54,7 +54,7 @@ comptime mod_pos() -> u8 {
 
 // Negative / negative: quotient is positive
 comptime div_neg_neg() -> u8 {
-    return ((-7) / (-3) as u8)
+    return (((-7) / (-3)) as u8)
 }
 
 comptime mod_neg_neg() -> s8 {
