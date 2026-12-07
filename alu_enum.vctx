@@ -1,0 +1,41 @@
+// Enum + single-statement match example (4-op ALU)
+
+enum AluOp : u2 {
+    ADD = 0,
+    SUB = 1,
+    AND = 2,
+    OR  = 3
+}
+
+component Alu(in op: AluOp, in a: u8, in b: u8, out y: u8) {
+    match op {
+        .ADD => y := (a + b) as u8,
+        .SUB => y := (a - b) as u8,
+        .AND => y := a & b,
+        .OR  => y := a | b
+    }
+}
+
+sim TestAlu {
+    wire op: AluOp = .ADD
+    wire a: u8 = 10
+    wire b: u8 = 3
+    wire y: u8
+
+    dut: Alu(op -- op, a -- a, b -- b, y -- y)
+
+    cycle(1)
+    assert(y == 13, "ADD should produce 13")
+
+    poke(op, AluOp.SUB)
+    cycle(1)
+    assert(y == 7, "SUB should produce 7")
+
+    poke(op, AluOp.AND)
+    cycle(1)
+    assert(y == 2, "AND should produce 2")
+
+    poke(op, AluOp.OR)
+    cycle(1)
+    assert(y == 11, "OR should produce 11")
+}

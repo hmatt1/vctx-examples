@@ -1,0 +1,11 @@
+// expect: fail check [E_MATCH_NON_EXHAUSTIVE]
+
+enum State { IDLE, RUN, FINISH }
+
+component IncompleteMatch(in s: State, out busy: bool) {
+    busy := false
+    match s {
+        .IDLE => busy := false,
+        .RUN  => busy := true
+    }
+}

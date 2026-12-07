@@ -1,0 +1,94 @@
+// spec: §7.5, §10.3
+// expect: pass
+// Operators on a generic width give the result they give with the width written out.
+
+component Operators<Int W>(
+    in  x:       u[W],
+    in  y:       u[W],
+    in  s:       s[W],
+    out shl:     u[W],
+    out shr:     u[W],
+    out sar:     s[W],
+    out either:  u[W],
+    out invert:  u[W],
+    out average: u[W],
+    out product: u[(W + W)],
+    out negated: s[(W + 1)],
+    out bigger:  u[W],
+    out equal:   bool
+) {
+    // Shifts and bitwise operators keep the width, so they need no cast.
+    shl := x << 1
+    shr := x >> 1
+    sar := s >> 1
+    either := x | y
+    invert := ~x
+
+    // `x + y` has one more bit, so the carry survives until the shift.
+    average := ((x + y) >> 1) as u[W]
+    product := x * y
+    negated := -s
+
+    bigger := (x >== y) ? x : y
+    equal := (x ^ y) == 0
+}
+
+sim ParametricOperators {
+    wire x: u8 = 200
+    wire y: u8 = 100
+    wire s: s8 = -128
+    wire shl: u8
+    wire shr: u8
+    wire sar: s8
+    wire either: u8
+    wire invert: u8
+    wire average: u8
+    wire product: u16
+    wire negated: s9
+    wire bigger: u8
+    wire equal: bool
+    Operators<8>(x, y, s, shl, shr, sar, either, invert, average, product, negated, bigger, equal)
+
+    cycle()
+    assert(shl == 144, "200 << 1 wraps to 144 in u8")
+    assert(shr == 100, "200 >> 1")
+    assert(sar == -64, "-128 >> 1 keeps the sign")
+    assert(either == 236, "200 | 100")
+    assert(invert == 55, "~200 in u8")
+    assert(average == 150, "(200 + 100) >> 1 keeps the carry")
+    assert(product == 20000, "200 * 100 in u16")
+    assert(negated == 128, "-(-128) fits s9")
+    assert(bigger == 200, "ternary over generic arms")
+    assert(equal == false, "200 ^ 100 is not zero")
+
+    poke(y, 200)
+    cycle()
+    assert(average == 200, "(200 + 200) >> 1")
+    assert(equal == true, "200 ^ 200 is zero")
+}
+
+sim ParametricOperatorsNarrow {
+    wire x: u5 = 25
+    wire y: u5 = 12
+    wire s: s5 = -5
+    wire shl: u5
+    wire shr: u5
+    wire sar: s5
+    wire either: u5
+    wire invert: u5
+    wire average: u5
+    wire product: u10
+    wire negated: s6
+    wire bigger: u5
+    wire equal: bool
+    Operators<5>(x, y, s, shl, shr, sar, either, invert, average, product, negated, bigger, equal)
+
+    cycle()
+    assert(shl == 18, "25 << 1 wraps to 18 in u5")
+    assert(sar == -3, "-5 >> 1 rounds down")
+    assert(either == 29, "25 | 12")
+    assert(invert == 6, "~25 in u5")
+    assert(average == 18, "(25 + 12) >> 1")
+    assert(product == 300, "25 * 12 in u10")
+    assert(negated == 5, "-(-5)")
+}

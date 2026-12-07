@@ -1,0 +1,88 @@
+// FSM built cleanly with `enum` + `match` inside a standard `component`
+
+enum BusCmd : u2 {
+    IDLE  = 0b00,
+    READ  = 0b01,
+    WRITE = 0b10
+}
+
+enum BusStatus {
+    READY,
+    BUSY,
+    DONE
+}
+
+enum State {
+    IDLE,
+    RUN,
+    FINISH
+}
+
+component BurstController(
+    in  cmd: BusCmd,
+    in  len: u4,
+    out status: BusStatus,
+    out active: bool
+) {
+    reg state: State = .IDLE
+    reg remaining: u4 = 0
+
+    // Default outputs prevent latches
+    status := .READY
+    active := false
+
+    match state {
+        .IDLE => {
+            when cmd == .READ or cmd == .WRITE {
+                remaining <= len
+                state <= .RUN
+            }
+        }
+        .RUN => {
+            status := .BUSY
+            active := true
+            when remaining == 0 {
+                state <= .FINISH
+            } otherwise {
+                remaining <= (remaining - 1) as u4
+            }
+        }
+        .FINISH => {
+            status := .DONE
+            state <= .IDLE
+        }
+    }
+}
+
+sim TestBurstController {
+    wire cmd: BusCmd = .IDLE
+    wire len: u4 = 2
+    wire status: BusStatus
+    wire active: bool
+
+    ctrl: BurstController(
+        cmd -- cmd,
+        len -- len,
+        status -- status,
+        active -- active
+    )
+
+    cycle(1)
+    assert(status == .READY, "initial status is READY")
+    assert(active == false, "initial active is false")
+
+    poke(cmd, BusCmd.WRITE)
+    cycle(1)
+    poke(cmd, BusCmd.IDLE)
+    assert(status == .BUSY, "enters BUSY on WRITE")
+    assert(active == true, "active is true in RUN")
+
+    cycle(2)
+    assert(status == .BUSY, "remains BUSY while counting down")
+
+    cycle(1)
+    assert(status == .DONE, "transitions to DONE")
+
+    cycle(1)
+    assert(status == .READY, "returns to READY")
+}

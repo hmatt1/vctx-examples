@@ -1,5 +1,5 @@
 // spec: §10.7
-// expect: fail sim [E_WIDTH_MISMATCH_SPECIALIZED]
+// expect: pass
 // §10.7 Comptime generics — comptime function passed as a generic parameter.
 //
 // A `Comptime` generic parameter lets you parameterise a component over any
@@ -9,11 +9,6 @@
 // Primary use cases:
 //   • Array dimensions computed at elaboration time:  `u8[Calc(N)]`
 //   • Initialisation strategies injected at elaboration time.
-//
-// Status: Partial — `check` evaluates Comptime param calls in dimension
-// expressions (a wrong width is E_PORT_WIDTH_MISMATCH), but emit still lowers
-// `u8[Calc(N)]` as plain u8, so `sim` fails. Flip to `expect: pass` and move
-// to comptime/generics/ once specialization evaluates Comptime dimensions.
 
 // ── Actuals ──────────────────────────────────────────────────────────────────
 

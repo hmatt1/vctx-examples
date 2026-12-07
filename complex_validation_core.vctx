@@ -49,9 +49,7 @@ component Datapath<Int W>(
 
     wire is_active: bool = state !== 0
 
-    // Arithmetic — only +/- work correctly for parametric u[W] wires.
-    // Shift (>>), bitwise OR, and ternary mux on u[W] produce 1-bit IR in the
-    // current compiler and should be avoided for parametric intermediate values.
+    // Arithmetic widens its result, so it is cast back to u[W].
     wire sum_val: u[W] = (data_in + counter) as u[W]
     wire sub_val: u[W] = (data_in - counter) as u[W]
     wire mul_val: u[W] = ((data_in * 2) / 3)  as u[W]
@@ -78,7 +76,7 @@ component Datapath<Int W>(
         io_pin  := -1 as s8
     }
 
-    // data_out is always the combinational sum (avoids parametric shift/OR issues).
+    // data_out is always the combinational sum.
     data_out := sum_val
 
     // Intrinsic metadata checks — all comptime in a hardware context.
