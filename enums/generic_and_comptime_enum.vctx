@@ -1,0 +1,81 @@
+// spec: §5.9, §6.6, §10.4
+// expect: pass
+// Description: Composing enums with comptime match widths, hardware functions, and Type-generic components.
+
+enum Mode {
+    NARROW,
+    MEDIUM,
+    WIDE
+}
+
+comptime mode_bits(m: Mode) -> Int {
+    match m {
+        .NARROW => return 4,
+        .MEDIUM => return 8,
+        .WIDE   => return 16
+    }
+}
+
+function next_mode(m: Mode) -> Mode {
+    wire res: Mode = .NARROW
+    match m {
+        .NARROW => res := .MEDIUM,
+        .MEDIUM => res := .WIDE,
+        .WIDE   => res := .NARROW
+    }
+    return res
+}
+
+component Mux2<Type T>(in sel: bool, in a: T, in b: T, out y: T) {
+    when sel {
+        y := b
+    } otherwise {
+        y := a
+    }
+}
+
+component ModeController(
+    in  sel: bool,
+    in  a: Mode,
+    in  b: Mode,
+    in  data: u[mode_bits(Mode.WIDE)],
+    out chosen: Mode,
+    out upcoming: Mode,
+    out low_byte: u[mode_bits(Mode.MEDIUM)]
+) {
+    wire m: Mode
+    mux: Mux2<Mode>(sel -- sel, a -- a, b -- b, y -- m)
+    chosen := m
+    upcoming := next_mode(m)
+    low_byte := data[7..0]
+}
+
+sim TestGenericComptimeEnum {
+    wire sel: bool = false
+    wire a: Mode = .NARROW
+    wire b: Mode = .WIDE
+    wire data: u16 = 0x12AB
+    wire chosen: Mode
+    wire upcoming: Mode
+    wire low_byte: u8
+
+    dut: ModeController(
+        sel -- sel,
+        a -- a,
+        b -- b,
+        data -- data,
+        chosen -- chosen,
+        upcoming -- upcoming,
+        low_byte -- low_byte
+    )
+
+    cycle(1)
+    assert(chosen == .NARROW, "sel=false selects NARROW")
+    assert(upcoming == .MEDIUM, "next_mode(NARROW) is MEDIUM")
+    assert(low_byte == 0xAB, "low_byte extracts lower 8 bits")
+
+    poke(sel, true)
+    cycle(1)
+    assert(chosen == .WIDE, "sel=true selects WIDE")
+    assert(upcoming == .NARROW, "next_mode(WIDE) wraps to NARROW")
+}

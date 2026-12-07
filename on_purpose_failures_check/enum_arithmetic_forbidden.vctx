@@ -1,0 +1,9 @@
+// spec: §5.9
+// expect: fail check [E_ENUM_ARITHMETIC_FORBIDDEN]
+// Description: Rejects arithmetic directly on enum values without an explicit cast.
+
+enum State { IDLE, RUN }
+
+component BadArith(in s: State, out y: u2) {
+    y := s + 1
+}

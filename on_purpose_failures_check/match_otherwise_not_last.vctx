@@ -1,0 +1,12 @@
+// spec: §6.6
+// expect: fail check [E_MATCH_OTHERWISE_NOT_LAST]
+// Description: Rejects an otherwise arm that is not the final arm in a match statement.
+
+enum State { IDLE, RUN }
+
+component OtherwiseFirst(in s: State, out y: u1) {
+    match s {
+        otherwise => y := 0,
+        .IDLE     => y := 1
+    }
+}

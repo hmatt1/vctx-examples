@@ -1,0 +1,13 @@
+// spec: §6.6
+// expect: fail check [E_MATCH_DUPLICATE_PATTERN]
+// Description: Rejects duplicate enum variant patterns in a match statement.
+
+enum State { IDLE, RUN }
+
+component DuplicateArm(in s: State, out y: u1) {
+    match s {
+        .IDLE => y := 0,
+        .IDLE => y := 1,
+        .RUN  => y := 1
+    }
+}

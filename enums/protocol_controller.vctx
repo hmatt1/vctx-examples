@@ -1,0 +1,57 @@
+// spec: §4.1, §5.9, §6.6
+// expect: pass
+// Description: Cross-package enum import with qualified type annotations and contextual dot patterns.
+
+import enums.protocol_types as proto
+
+component RegSlave(
+    in  op: proto.BusOp,
+    in  wdata: u8,
+    out rdata: u8,
+    out resp: proto.BusResp
+) {
+    reg storage: u8 = 0
+
+    rdata := storage
+    resp := .OK
+
+    match op {
+        .NOP   => resp := .OK,
+        .READ  => resp := .OK,
+        .WRITE => {
+            storage <= wdata
+            resp := .BUSY
+        }
+        .RESET => {
+            storage <= 0
+            resp := .OK
+        }
+    }
+}
+
+sim TestProtocolController {
+    wire op: proto.BusOp = proto.BusOp.NOP
+    wire wdata: u8 = 0x42
+    wire rdata: u8
+    wire resp: proto.BusResp
+
+    dut: RegSlave(op -- op, wdata -- wdata, rdata -- rdata, resp -- resp)
+
+    cycle(1)
+    assert(rdata == 0, "initial storage is 0")
+    assert(resp == .OK, "NOP responds OK")
+
+    poke(op, proto.BusOp.WRITE)
+    cycle(1)
+    assert(resp == .BUSY, "WRITE responds BUSY")
+    assert(rdata == 0x42, "storage updated to 0x42")
+
+    poke(op, proto.BusOp.READ)
+    cycle(1)
+    assert(resp == .OK, "READ responds OK")
+    assert(rdata == 0x42, "READ observes 0x42")
+
+    poke(op, proto.BusOp.RESET)
+    cycle(1)
+    assert(rdata == 0, "RESET clears storage")
+}

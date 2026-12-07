@@ -1,0 +1,16 @@
+// spec: §5.9
+// expect: pass
+// Description: Shared bus protocol enums exported for cross-package import.
+
+enum BusOp : u2 {
+    NOP   = 0,
+    READ  = 1,
+    WRITE = 2,
+    RESET = 3
+}
+
+enum BusResp {
+    OK,
+    BUSY,
+    ERR
+}

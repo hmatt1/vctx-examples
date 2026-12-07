@@ -1,0 +1,81 @@
+// spec: §5.9, §6.6
+// expect: pass
+// Description: Sparse unsigned opcode enum and signed delta enum with multi-pattern match and otherwise.
+
+enum Opcode : u4 {
+    NOP   = 0x0,
+    LOAD  = 0x3,
+    STORE = 0xA,
+    HALT  = 0xF
+}
+
+enum Step : s2 {
+    BACK = -1,
+    HOLD = 0,
+    FWD  = 1
+}
+
+component Decoder(
+    in  op: Opcode,
+    in  step: Step,
+    out mem_access: bool,
+    out halted: bool,
+    out next_pos: s8
+) {
+    reg pos: s8 = 10
+
+    mem_access := false
+    halted := false
+    next_pos := pos
+
+    match op {
+        .LOAD, .STORE => mem_access := true,
+        .HALT         => halted := true,
+        otherwise     => mem_access := false
+    }
+
+    match step {
+        .BACK => pos <= (pos - 1) as s8,
+        .HOLD => pos <= pos,
+        .FWD  => pos <= (pos + 1) as s8
+    }
+}
+
+sim TestSparseSignedDecoder {
+    wire op: Opcode = .NOP
+    wire step: Step = .HOLD
+    wire mem_access: bool
+    wire halted: bool
+    wire next_pos: s8
+
+    dut: Decoder(
+        op -- op,
+        step -- step,
+        mem_access -- mem_access,
+        halted -- halted,
+        next_pos -- next_pos
+    )
+
+    cycle(1)
+    assert(mem_access == false, "NOP is not mem access")
+    assert(halted == false, "NOP is not halted")
+    assert(next_pos == 10, "HOLD keeps pos at 10")
+
+    poke(op, Opcode.LOAD)
+    poke(step, Step.FWD)
+    cycle(1)
+    assert(mem_access == true, "LOAD is mem access")
+    assert(next_pos == 11, "FWD increments to 11")
+
+    poke(op, Opcode.STORE)
+    poke(step, Step.BACK)
+    cycle(2)
+    assert(mem_access == true, "STORE is mem access")
+    assert(next_pos == 9, "two BACK steps reach 9")
+
+    poke(op, Opcode.HALT)
+    poke(step, Step.HOLD)
+    cycle(1)
+    assert(mem_access == false, "HALT is not mem access")
+    assert(halted == true, "HALT asserts halted")
+}

@@ -1,0 +1,8 @@
+// spec: §5.9
+// expect: fail check [E_ENUM_DUPLICATE_VARIANT]
+// Description: Rejects duplicate variant names in an enum declaration.
+
+enum DupName {
+    IDLE,
+    IDLE
+}

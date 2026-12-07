@@ -1,0 +1,5 @@
+// spec: §5.9
+// expect: fail check [E_ENUM_EMPTY]
+// Description: Rejects an enum declaration with no variants.
+
+enum Empty {}

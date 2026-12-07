@@ -1,0 +1,10 @@
+// spec: §5.9, §9.1
+// expect: fail check [E_NOMINAL_TYPE_MISMATCH]
+// Description: Rejects assigning one enum type to a distinct enum type even with identical variants.
+
+enum CmdA { IDLE, RUN }
+enum CmdB { IDLE, RUN }
+
+component NominalMismatch(in a: CmdA, out b: CmdB) {
+    b := a
+}
